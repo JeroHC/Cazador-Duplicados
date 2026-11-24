@@ -2,26 +2,45 @@
 
 Revisa una carpeta y sus subcarpetas y encuentra los archivos repetidos, **aunque tengan nombres distintos**. Al final dice cuántos archivos sobran y cuánto espacio desperdician.
 
-> Este README es el punto de partida. Mejorarlo es uno de los issues del equipo.
+## ¿Qué problema resuelve?
+
+Con el tiempo, las carpetas de fotos se llenan de copias: la misma foto descargada dos veces, reenviada por chat o copiada a otra carpeta. Ocupan espacio y es difícil saber cuáles sobran, porque los nombres casi nunca coinciden (`IMG-20261103-WA0003.jpg` y `descarga (2).jpg` pueden ser la misma foto).
+
+Este script las encuentra comparando el **contenido** de los archivos, no el nombre, y te dice cuánto espacio podrías recuperar. Es útil para ordenar una galería, liberar espacio en el computador o simplemente aprender cómo funcionan los *hashes*.
 
 ## Cómo usarlo
 
 Solo necesitas Python. No hay que instalar nada, ni crear un entorno virtual.
 
-```
-python crear_fotos.py            # crea una galería de prueba con fotos repetidas
-python cazador_duplicados.py     # encuentra las repetidas
-```
+1. Descarga o clona el proyecto y abre una terminal dentro de la carpeta.
+2. Crea la galería de prueba:
+   ```
+   python crear_fotos.py
+   ```
+3. Busca los duplicados:
+   ```
+   python cazador_duplicados.py
+   ```
 
 Si `python` no funciona en tu computador, usa `py`.
 
 `crear_fotos.py` se puede ejecutar las veces que quieras: siempre deja la galería como al inicio. Así pruebas sin riesgo, sin tocar tus fotos reales.
 
-El script **no borra ni mueve nada**: solo muestra lo que encontró.
+El script **no borra ni mueve nada**: solo muestra lo que encontró. Lo que hagas con los repetidos queda en tus manos.
+
+## Ejemplo de salida
+
+Esto es lo que se ve en pantalla al ejecutar `cazador_duplicados.py` sobre la galería de prueba:
+
+```
+<pega aquí la salida real de tu terminal>
+```
+
+Cada grupo es un conjunto de archivos idénticos. Al final aparece el total de archivos que sobran (los que podrías borrar dejando una sola copia de cada grupo) y el espacio que ocupan.
 
 ## ¿Cómo sabe que dos archivos son iguales?
 
-No compara los nombres: `IMG-20261103-WA0003.jpg` y `descarga (2).jpg` pueden ser la misma foto. Lo que hace es calcular una **huella digital** (un *hash*) del contenido de cada archivo. Si dos archivos tienen la misma huella, son idénticos.
+No compara los nombres. Lo que hace es calcular una **huella digital** (un *hash*) del contenido de cada archivo. Si dos archivos tienen la misma huella, son idénticos.
 
 La huella **no viene guardada en la foto**: el script la calcula leyendo el contenido del archivo, cada vez que se ejecuta. Si cambia un solo byte, la huella cambia por completo.
 
@@ -57,3 +76,9 @@ Encontrar fotos *parecidas* (no idénticas) es otro problema, que se resuelve co
 4. **`tamano_legible()`**: convierte bytes a KB, MB o GB.
 5. **`mostrar_resultados()`**: muestra cada grupo y calcula cuántos archivos sobran y cuánto ocupan.
 6. **`if __name__ == "__main__":`**: lo que se ejecuta cuando corres `python cazador_duplicados.py`.
+
+## Equipo
+
+- Nombre Apellido: Jeronimo Hernandez
+- Nombre Apellido: Juan Camilo Laverde
+- Nombre Apellido: JUan Jose Ortiz
