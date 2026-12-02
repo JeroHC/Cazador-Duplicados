@@ -57,3 +57,29 @@ Encontrar fotos *parecidas* (no idénticas) es otro problema, que se resuelve co
 4. **`tamano_legible()`**: convierte bytes a KB, MB o GB.
 5. **`mostrar_resultados()`**: muestra cada grupo y calcula cuántos archivos sobran y cuánto ocupan.
 6. **`if __name__ == "__main__":`**: lo que se ejecuta cuando corres `python cazador_duplicados.py`.
+
+
+## Funciones adicionales
+
+### Ordenar grupos por espacio desperdiciado
+
+Los grupos de archivos duplicados se muestran de mayor a menor según el espacio que se puede recuperar al eliminar las copias adicionales.
+
+También se indica cuánto espacio sobra en cada grupo.
+
+### Guardar reporte en CSV
+
+El programa genera automáticamente un archivo llamado `reporte.csv` con la información de los archivos duplicados.
+
+El reporte contiene las siguientes columnas:
+
+| Columna | Descripción |
+|---|---|
+| grupo | Número del grupo de duplicados |
+| archivo | Nombre del archivo |
+| carpeta | Ubicación del archivo |
+| tamano_mb | Tamaño del archivo en megabytes |
+
+El archivo CSV se puede abrir con Excel.
+
+Cada vez que se ejecuta el programa, el reporte anterior se reemplaza por uno nuevo.

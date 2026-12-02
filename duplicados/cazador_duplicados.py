@@ -21,6 +21,7 @@ No borra ni mueve nada: solo muestra lo que encontró.
 from pathlib import Path   # Para trabajar con carpetas y archivos
 import hashlib             # Para calcular la huella digital (hash) de cada archivo
 import time                # Para medir cuánto se demora
+import csv                 #Es un archivo que permite guardar información organizada en filas y columnas. Por ejemplo, Excel puede abrirlo como una tabla
 
 # ------------------------------------------------------------------
 # CONFIGURACIÓN: la carpeta que se va a revisar
@@ -91,6 +92,28 @@ def mostrar_resultados(duplicados):
     return sobrantes, espacio
 
 
+def guardar_reporte(duplicados):
+    """Guarda los archivos duplicados en un archivo CSV."""
+    with open("reporte.csv", "w", newline="", encoding="utf-8-sig") as archivo:
+        escritor = csv.writer(archivo, delimiter=";")
+
+        escritor.writerow(["grupo", "archivo", "carpeta", "tamano_mb"])
+
+        for numero, grupo in enumerate(duplicados, start=1):
+            for elemento in grupo:
+                tamano = elemento.stat().st_size
+                tamano_mb = tamano / (1024 * 1024)
+
+                escritor.writerow([
+                    numero,
+                    elemento.name,
+                    elemento.parent,
+                    round(tamano_mb, 2)
+                ])
+
+    print("\nReporte guardado en reporte.csv")
+
+
 if __name__ == "__main__":
     if not CARPETA.exists():
         print(f"No encontré la carpeta '{CARPETA}'. ¿Ejecutaste crear_fotos.py?")
@@ -102,6 +125,7 @@ if __name__ == "__main__":
     duplicados = ordenar_grupos(duplicados)
     sobrantes, espacio = mostrar_resultados(duplicados)
     segundos = time.time() - inicio
+    guardar_reporte(duplicados)
 
     print("\n" + "=" * 55)
     print(f"Revisé {revisados} archivos en {segundos:.2f} segundos.")
