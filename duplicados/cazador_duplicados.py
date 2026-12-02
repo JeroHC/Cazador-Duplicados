@@ -21,6 +21,7 @@ No borra ni mueve nada: solo muestra lo que encontró.
 from pathlib import Path   # Para trabajar con carpetas y archivos
 import hashlib             # Para calcular la huella digital (hash) de cada archivo
 import time                # Para medir cuánto se demora
+import csv                 #Es un archivo que permite guardar información organizada en filas y columnas. Por ejemplo, Excel puede abrirlo como una tabla
 
 # ------------------------------------------------------------------
 # CONFIGURACIÓN: la carpeta que se va a revisar
@@ -53,6 +54,13 @@ def buscar_duplicados(carpeta):
     repetidos = [lista for lista in grupos.values() if len(lista) > 1]
     return repetidos, revisados
 
+def ordenar_grupos(duplicados):
+    """Ordena los grupos según el espacio que desperdician."""
+    duplicados.sort(
+        key=lambda grupo: grupo[0].stat().st_size * (len(grupo) - 1),
+        reverse=True
+    )
+    return duplicados
 
 def tamano_legible(bytes_):
     """Convierte bytes a KB, MB o GB para que se lea fácil."""
@@ -64,17 +72,46 @@ def tamano_legible(bytes_):
 
 
 def mostrar_resultados(duplicados):
-    """Muestra cada grupo de copias y devuelve cuántas sobran y cuánto ocupan."""
+    """Muestra los grupos ordenados y cuánto espacio desperdician."""
     sobrantes = 0
     espacio = 0
+
     for numero, grupo in enumerate(duplicados, start=1):
-        print(f"Grupo {numero}: {len(grupo)} copias idénticas")
+        tamano = grupo[0].stat().st_size
+        espacio_grupo = tamano * (len(grupo) - 1)
+
+        print(f"Grupo {numero}: {len(grupo)} copias idénticas "
+              f"(sobran {tamano_legible(espacio_grupo)})")
+
         for archivo in grupo:
             print(f"   - {archivo}")
-        # Se conserva 1 copia; las demás son espacio desperdiciado
+
         sobrantes += len(grupo) - 1
-        espacio += grupo[0].stat().st_size * (len(grupo) - 1)
+        espacio += espacio_grupo
+
     return sobrantes, espacio
+
+
+def guardar_reporte(duplicados):
+    """Guarda los archivos duplicados en un archivo CSV."""
+    with open("reporte.csv", "w", newline="", encoding="utf-8-sig") as archivo:
+        escritor = csv.writer(archivo, delimiter=";")
+
+        escritor.writerow(["grupo", "archivo", "carpeta", "tamano_mb"])
+
+        for numero, grupo in enumerate(duplicados, start=1):
+            for elemento in grupo:
+                tamano = elemento.stat().st_size
+                tamano_mb = tamano / (1024 * 1024)
+
+                escritor.writerow([
+                    numero,
+                    elemento.name,
+                    elemento.parent,
+                    round(tamano_mb, 2)
+                ])
+
+    print("\nReporte guardado en reporte.csv")
 
 
 if __name__ == "__main__":
@@ -85,8 +122,10 @@ if __name__ == "__main__":
     print(f"Buscando duplicados en '{CARPETA}'...\n")
     inicio = time.time()
     duplicados, revisados = buscar_duplicados(CARPETA)
+    duplicados = ordenar_grupos(duplicados)
     sobrantes, espacio = mostrar_resultados(duplicados)
     segundos = time.time() - inicio
+    guardar_reporte(duplicados)
 
     print("\n" + "=" * 55)
     print(f"Revisé {revisados} archivos en {segundos:.2f} segundos.")
