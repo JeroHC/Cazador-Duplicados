@@ -27,7 +27,7 @@ import csv                 #Es un archivo que permite guardar información organ
 # CONFIGURACIÓN: la carpeta que se va a revisar
 # ------------------------------------------------------------------
 CARPETA = Path("fotos_de_prueba")
-
+TAMANO_MINIMO = 1 * 1024 * 1024 
 
 def huella(archivo):
     """Calcula la huella digital (SHA-256) del contenido de un archivo."""
@@ -49,6 +49,8 @@ def buscar_duplicados(carpeta):
     revisados = 0
     for archivo in carpeta.rglob("*"):             # rglob: incluye las subcarpetas
         if archivo.is_file():
+            if archivo.stat().st_size < TAMANO_MINIMO:
+                continue                           # muy pequeño (sticker): se salta
             grupos.setdefault(huella(archivo), []).append(archivo)
             revisados += 1
     repetidos = [lista for lista in grupos.values() if len(lista) > 1]
@@ -131,3 +133,5 @@ if __name__ == "__main__":
     print(f"Revisé {revisados} archivos en {segundos:.2f} segundos.")
     print(f"Encontré {sobrantes} archivos repetidos que ocupan {tamano_legible(espacio)}.")
     print("=" * 55)
+
+  
